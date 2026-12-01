@@ -1,0 +1,230 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  RESTAURANT_OWNER
+  RETAIL_OWNER
+  BUSINESS_CLIENT
+  CUSTOMER
+}
+
+enum ProjectStatus {
+  PENDING
+  IN_REVIEW
+  IN_PROGRESS
+  COMPLETED
+}
+
+// ─── User ─────────────────────────────────────────────────────────────────────
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String?
+  hashedPassword String?
+  role           Role      @default(CUSTOMER)
+  emailVerified  DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  // Relations
+  restaurants      Restaurant[]
+  retailStores     RetailStore[]
+  projects         Project[]
+  enquiries        Enquiry[]
+  aiConversations  AIConversation[]
+  availabilityLogs AvailabilityLog[]
+
+  @@map("users")
+}
+
+// ─── Restaurant ───────────────────────────────────────────────────────────────
+
+model Restaurant {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  logo        String?
+  description String?
+  address     String?
+  phone       String?
+  email       String?
+  ownerId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  owner            User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  menuCategories   MenuCategory[]
+  menuItems        MenuItem[]
+  availabilityLogs AvailabilityLog[]
+
+  @@map("restaurants")
+}
+
+// ─── MenuCategory ─────────────────────────────────────────────────────────────
+
+model MenuCategory {
+  id           String   @id @default(cuid())
+  restaurantId String
+  name         String
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  // Relations
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  menuItems  MenuItem[]
+
+  @@map("menu_categories")
+}
+
+// ─── MenuItem ─────────────────────────────────────────────────────────────────
+
+model MenuItem {
+  id            String   @id @default(cuid())
+  restaurantId  String
+  categoryId    String?
+  name          String
+  description   String?
+  price         Decimal  @db.Decimal(10, 2)
+  image         String?
+  isVeg         Boolean  @default(false)
+  isAvailable   Boolean  @default(true)
+  isTodaySpecial Boolean @default(false)
+  isSoldOut     Boolean  @default(false)
+  lastUpdatedAt DateTime @default(now()) @updatedAt
+  createdAt     DateTime @default(now())
+
+  // Relations
+  restaurant Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category   MenuCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@map("menu_items")
+}
+
+// ─── AvailabilityLog ──────────────────────────────────────────────────────────
+
+model AvailabilityLog {
+  id               String   @id @default(cuid())
+  restaurantId     String
+  updatedAt        DateTime @default(now())
+  updatedByOwnerId String
+
+  // Relations
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  updatedByOwner User     @relation(fields: [updatedByOwnerId], references: [id], onDelete: Cascade)
+
+  @@map("availability_logs")
+}
+
+// ─── RetailStore ──────────────────────────────────────────────────────────────
+
+model RetailStore {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  logo        String?
+  description String?
+  address     String?
+  phone       String?
+  ownerId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  owner    User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  products Product[]
+
+  @@map("retail_stores")
+}
+
+// ─── Product ──────────────────────────────────────────────────────────────────
+
+model Product {
+  id           String   @id @default(cuid())
+  storeId      String
+  categoryName String?
+  name         String
+  description  String?
+  price        Decimal  @db.Decimal(10, 2)
+  image        String?
+  inStock      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  store RetailStore @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("products")
+}
+
+// ─── Project ──────────────────────────────────────────────────────────────────
+
+model Project {
+  id           String        @id @default(cuid())
+  userId       String?
+  fullName     String
+  email        String
+  phone        String?
+  businessName String?
+  industry     String?
+  serviceType  String?
+  description  String?
+  status       ProjectStatus @default(PENDING)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("projects")
+}
+
+// ─── Enquiry ──────────────────────────────────────────────────────────────────
+
+model Enquiry {
+  id           String   @id @default(cuid())
+  userId       String?
+  fullName     String
+  email        String
+  phone        String?
+  businessName String?
+  industry     String?
+  serviceType  String?
+  description  String?
+  createdAt    DateTime @default(now())
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("enquiries")
+}
+
+// ─── AIConversation ───────────────────────────────────────────────────────────
+
+model AIConversation {
+  id        String   @id @default(cuid())
+  userId    String?
+  sessionId String   @unique
+  messages  Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("ai_conversations")
+}
