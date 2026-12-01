@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import { Menu, X } from 'lucide-react'
+import SaturnLogo from '@/components/ui/SaturnLogo'
 
 const navLinks = [
   { label: 'Home', href: '/' },
@@ -82,31 +83,25 @@ export default function Navbar() {
         <div className="flex h-16 items-center justify-between">
 
           {/* ── LEFT: Logo ── */}
-          <Link href="/" className="flex items-center gap-2.5 group flex-shrink-0">
-            <SaturnMark size={30} />
-            <span
-              className="text-lg font-bold tracking-[0.25em] text-white group-hover:opacity-80 transition-opacity"
-              style={{ fontFamily: '"Space Grotesk", sans-serif' }}
-            >
-              SATURN
-            </span>
+          <Link href="/" className="flex items-center group flex-shrink-0 hover:opacity-90 transition-opacity">
+            <SaturnLogo size="sm" className="w-28 h-12" />
           </Link>
 
           {/* ── CENTER: Nav links (desktop) ── */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => {
               const active = pathname === link.href
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="px-3 py-1.5 text-sm rounded-lg transition-all duration-200"
+                  className="px-3 py-1.5 text-sm rounded-lg transition-all duration-200 whitespace-nowrap"
                   style={{
-                    color: active ? '#ffffff' : 'rgba(255,255,255,0.5)',
-                    background: active ? 'rgba(255,255,255,0.07)' : 'transparent',
+                    color: active ? '#ffffff' : 'rgba(255,255,255,0.6)',
+                    background: active ? 'rgba(255,255,255,0.08)' : 'transparent',
                   }}
                   onMouseEnter={e => { if (!active) (e.target as HTMLElement).style.color = '#fff' }}
-                  onMouseLeave={e => { if (!active) (e.target as HTMLElement).style.color = 'rgba(255,255,255,0.5)' }}
+                  onMouseLeave={e => { if (!active) (e.target as HTMLElement).style.color = 'rgba(255,255,255,0.6)' }}
                 >
                   {link.label}
                 </Link>
@@ -115,12 +110,12 @@ export default function Navbar() {
           </nav>
 
           {/* ── RIGHT: Login + Get Started / Dashboard ── */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
             {session ? (
               <>
                 <Link
                   href={dashboardHref}
-                  className="text-sm font-semibold text-white px-5 py-2 rounded-full transition-all duration-300 hover:scale-105"
+                  className="text-sm font-semibold text-white px-5 py-2 rounded-full transition-all duration-300 hover:scale-105 whitespace-nowrap"
                   style={{
                     background: 'linear-gradient(135deg, rgba(255,165,40,0.25) 0%, rgba(100,70,20,0.25) 100%)',
                     border: '1px solid rgba(255,180,60,0.35)',
@@ -131,7 +126,7 @@ export default function Navbar() {
                 </Link>
                 <button
                   onClick={() => signOut({ callbackUrl: '/' })}
-                  className="text-sm text-white/60 hover:text-white transition-colors duration-200 px-3 py-1.5"
+                  className="text-sm text-white/70 hover:text-white transition-colors duration-200 px-3 py-1.5 whitespace-nowrap"
                 >
                   Sign Out
                 </button>
@@ -140,13 +135,13 @@ export default function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="text-sm text-white/70 hover:text-white transition-colors duration-200 px-3 py-1.5"
+                  className="text-sm text-white/75 hover:text-white transition-colors duration-200 px-3 py-1.5 whitespace-nowrap"
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
-                  className="text-sm font-semibold text-white px-5 py-2 rounded-full transition-all duration-300 hover:scale-105"
+                  className="text-sm font-semibold text-white px-5 py-2 rounded-full transition-all duration-300 hover:scale-105 whitespace-nowrap"
                   style={{
                     background: 'linear-gradient(135deg, rgba(255,165,40,0.25) 0%, rgba(100,70,20,0.25) 100%)',
                     border: '1px solid rgba(255,180,60,0.35)',
@@ -161,7 +156,7 @@ export default function Navbar() {
 
           {/* Mobile hamburger */}
           <button
-            className="md:hidden p-2 rounded-lg text-white/60 hover:text-white transition-colors"
+            className="lg:hidden p-2 rounded-lg text-white/60 hover:text-white transition-colors"
             onClick={() => setMobileOpen(v => !v)}
             aria-label="Toggle menu"
           >
@@ -179,7 +174,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="md:hidden overflow-hidden"
+            className="lg:hidden overflow-hidden"
             style={{ background: 'rgba(0,0,0,0.92)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}
           >
             <nav className="flex flex-col px-5 py-4 gap-1">

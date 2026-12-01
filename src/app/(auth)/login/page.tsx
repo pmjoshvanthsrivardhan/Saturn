@@ -5,6 +5,7 @@ import { signIn, getSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import SaturnLogo from '@/components/ui/SaturnLogo'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -136,14 +137,9 @@ export default function LoginPage() {
           <div className="glass-card" style={{ padding: '40px 36px' }}>
             {/* Logo */}
             <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-              <div style={{
-                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                width: 56, height: 56, borderRadius: '16px',
-                background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                marginBottom: '16px',
-              }}>
-                <span style={{ color: '#fff', fontWeight: 800, fontSize: 22, letterSpacing: 1 }}>S</span>
-              </div>
+              <Link href="/" style={{ display: 'inline-block', marginBottom: '8px' }}>
+                <SaturnLogo size="md" />
+              </Link>
               <h1 style={{ color: '#fff', fontSize: 24, fontWeight: 700, margin: 0 }}>Welcome Back</h1>
               <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: 14, marginTop: 6 }}>Sign in to your SATURN account</p>
             </div>

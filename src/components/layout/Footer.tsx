@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import SaturnLogo from '@/components/ui/SaturnLogo'
 
 export default function Footer() {
   const year = new Date().getFullYear()
@@ -37,11 +38,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-10 mb-14">
           {/* Brand */}
           <div className="md:col-span-2">
-            <Link href="/" className="inline-flex items-center gap-2 mb-4">
-              <span className="text-3xl leading-none">♄</span>
-              <span className="text-2xl font-extrabold tracking-widest bg-gradient-to-r from-white via-violet-200 to-white bg-clip-text text-transparent font-heading">
-                SATURN
-              </span>
+            <Link href="/" className="inline-flex items-center mb-3">
+              <SaturnLogo size="md" className="w-40 h-20 -ml-2" />
             </Link>
             <p className="text-xs font-semibold tracking-[0.3em] text-violet-400 uppercase mb-4">
               Vision Beyond Your Imagination

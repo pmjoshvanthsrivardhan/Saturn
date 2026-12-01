@@ -12,7 +12,7 @@ const services = [
     tagline: 'Your Digital Presence',
     description:
       'Custom websites for businesses, startups, portfolios and e-commerce. Built for speed, designed to convert.',
-    href: '/services/web',
+    href: '/solutions#web',
     color: 'from-violet-500 to-blue-500',
     glow: 'shadow-violet-500/20',
   },
@@ -22,7 +22,7 @@ const services = [
     tagline: 'Dine in the Digital Era',
     description:
       'Complete restaurant management with QR menus and digital dashboards. Streamline operations and delight customers.',
-    href: '/services/restaurants',
+    href: '/solutions#restaurants',
     color: 'from-orange-500 to-red-500',
     glow: 'shadow-orange-500/20',
   },
@@ -32,7 +32,7 @@ const services = [
     tagline: 'Smart Shopping Reinvented',
     description:
       'Digital product catalogs and inventory management for retail. Transform your store into a 24/7 digital showroom.',
-    href: '/services/retail',
+    href: '/solutions#retail',
     color: 'from-emerald-500 to-teal-500',
     glow: 'shadow-emerald-500/20',
   },
@@ -42,7 +42,7 @@ const services = [
     tagline: 'Make Your Office Online',
     description:
       'Complete digital platforms for offices, agencies and service providers. Your entire business, beautifully online.',
-    href: '/services/business',
+    href: '/solutions#business',
     color: 'from-blue-500 to-cyan-500',
     glow: 'shadow-blue-500/20',
   },
@@ -52,7 +52,7 @@ const services = [
     tagline: 'Build the Impossible',
     description:
       'Custom digital solutions crafted to your unique vision. If you can dream it, SATURN can build it.',
-    href: '/services/custom',
+    href: '/solutions#custom',
     color: 'from-pink-500 to-violet-500',
     glow: 'shadow-pink-500/20',
   },

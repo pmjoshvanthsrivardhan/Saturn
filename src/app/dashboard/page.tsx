@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import SaturnLogo from '@/components/ui/SaturnLogo'
 import {
   LayoutDashboard,
   FolderOpen,
@@ -56,11 +57,8 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-[#030308] flex">
       {/* Sidebar */}
       <aside className="hidden lg:flex flex-col w-64 bg-black border-r border-white/5 p-6 fixed top-0 left-0 h-full z-40">
-        <Link href="/" className="flex items-center gap-2 mb-10">
-          <span className="text-2xl">♄</span>
-          <span className="font-heading font-extrabold text-lg tracking-widest bg-gradient-to-r from-white to-violet-300 bg-clip-text text-transparent">
-            SATURN
-          </span>
+        <Link href="/" className="flex items-center mb-8">
+          <SaturnLogo size="sm" className="w-28 h-12" />
         </Link>
 
         {/* User */}

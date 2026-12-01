@@ -5,6 +5,7 @@ import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import SaturnLogo from '@/components/ui/SaturnLogo'
 
 const ROLE_OPTIONS = [
   { value: 'CUSTOMER', label: 'Customer' },
@@ -192,15 +193,10 @@ export default function RegisterPage() {
         >
           <div className="glass-card" style={{ padding: '40px 36px' }}>
             {/* Logo */}
-            <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-              <div style={{
-                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                width: 56, height: 56, borderRadius: '16px',
-                background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                marginBottom: '16px',
-              }}>
-                <span style={{ color: '#fff', fontWeight: 800, fontSize: 22, letterSpacing: 1 }}>S</span>
-              </div>
+            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+              <Link href="/" style={{ display: 'inline-block', marginBottom: '8px' }}>
+                <SaturnLogo size="md" />
+              </Link>
               <h1 style={{ color: '#fff', fontSize: 22, fontWeight: 700, margin: 0 }}>Join the SATURN Universe</h1>
               <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: 14, marginTop: 6 }}>Create your account and get started</p>
             </div>

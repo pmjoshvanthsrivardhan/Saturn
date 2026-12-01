@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import SaturnLogo from '@/components/ui/SaturnLogo'
 import {
   ShieldCheck,
   Users,
@@ -128,11 +129,14 @@ export default function AdminDashboardPage() {
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-white/5 bg-black/80 backdrop-blur-xl px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-amber-500 flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <div className="font-heading font-bold text-base tracking-wide">SATURN SUPER ADMIN</div>
+          <Link href="/" className="flex items-center">
+            <SaturnLogo size="sm" className="w-24 h-11" />
+          </Link>
+          <div className="border-l border-white/10 pl-3">
+            <div className="font-heading font-bold text-sm tracking-wide flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-amber-400" />
+              SUPER ADMIN
+            </div>
             <div className="text-xs text-gray-500">{user.email}</div>
           </div>
         </div>

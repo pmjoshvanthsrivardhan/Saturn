@@ -121,7 +121,7 @@ const departments = [
 
 export default function DepartmentsSection() {
   return (
-    <section className="relative py-28 px-4 bg-[#030308]" id="departments">
+    <section className="relative py-28 px-4 bg-black/35 backdrop-blur-[2px]" id="departments">
       {/* Faint grid */}
       <div
         className="absolute inset-0 opacity-[0.03]"
@@ -169,7 +169,7 @@ export default function DepartmentsSection() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: '-80px' }}
                 transition={{ duration: 0.7, delay: 0.1 }}
-                className="group relative rounded-3xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/10 transition-all duration-500 overflow-hidden"
+                className="group relative rounded-3xl border border-white/10 bg-black/65 backdrop-blur-md hover:bg-black/75 hover:border-white/20 transition-all duration-500 overflow-hidden"
               >
                 {/* Gradient glow */}
                 <div

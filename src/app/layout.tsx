@@ -19,6 +19,10 @@ export const metadata: Metadata = {
     'business digitalization',
     'make office online',
   ],
+  icons: {
+    icon: '/images/saturn-logo.jpg',
+    apple: '/images/saturn-logo.jpg',
+  },
   openGraph: {
     title: 'SATURN | Vision Beyond Your Imagination',
     description: 'Make Your Office Online. We Build Your Digital World.',
