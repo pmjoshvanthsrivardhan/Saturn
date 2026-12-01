@@ -1,31 +1,10 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
-}
-
-// ─── Enums ────────────────────────────────────────────────────────────────────
-
-enum Role {
-  SUPER_ADMIN
-  RESTAURANT_OWNER
-  RETAIL_OWNER
-  BUSINESS_CLIENT
-  CUSTOMER
-}
-
-enum ProjectStatus {
-  PENDING
-  IN_REVIEW
-  IN_PROGRESS
-  COMPLETED
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 // ─── User ─────────────────────────────────────────────────────────────────────
@@ -35,7 +14,7 @@ model User {
   email          String    @unique
   name           String?
   hashedPassword String?
-  role           Role      @default(CUSTOMER)
+  role           String    @default("CUSTOMER") // SUPER_ADMIN | RESTAURANT_OWNER | RETAIL_OWNER | BUSINESS_CLIENT | CUSTOMER
   emailVerified  DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
@@ -94,19 +73,19 @@ model MenuCategory {
 // ─── MenuItem ─────────────────────────────────────────────────────────────────
 
 model MenuItem {
-  id            String   @id @default(cuid())
-  restaurantId  String
-  categoryId    String?
-  name          String
-  description   String?
-  price         Decimal  @db.Decimal(10, 2)
-  image         String?
-  isVeg         Boolean  @default(false)
-  isAvailable   Boolean  @default(true)
-  isTodaySpecial Boolean @default(false)
-  isSoldOut     Boolean  @default(false)
-  lastUpdatedAt DateTime @default(now()) @updatedAt
-  createdAt     DateTime @default(now())
+  id             String   @id @default(cuid())
+  restaurantId   String
+  categoryId     String?
+  name           String
+  description    String?
+  price          Float
+  image          String?
+  isVeg          Boolean  @default(false)
+  isAvailable    Boolean  @default(true)
+  isTodaySpecial Boolean  @default(false)
+  isSoldOut      Boolean  @default(false)
+  lastUpdatedAt  DateTime @default(now()) @updatedAt
+  createdAt      DateTime @default(now())
 
   // Relations
   restaurant Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
@@ -124,8 +103,8 @@ model AvailabilityLog {
   updatedByOwnerId String
 
   // Relations
-  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  updatedByOwner User     @relation(fields: [updatedByOwnerId], references: [id], onDelete: Cascade)
+  restaurant     Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  updatedByOwner User       @relation(fields: [updatedByOwnerId], references: [id], onDelete: Cascade)
 
   @@map("availability_logs")
 }
@@ -159,7 +138,7 @@ model Product {
   categoryName String?
   name         String
   description  String?
-  price        Decimal  @db.Decimal(10, 2)
+  price        Float
   image        String?
   inStock      Boolean  @default(true)
   createdAt    DateTime @default(now())
@@ -174,7 +153,7 @@ model Product {
 // ─── Project ──────────────────────────────────────────────────────────────────
 
 model Project {
-  id           String        @id @default(cuid())
+  id           String   @id @default(cuid())
   userId       String?
   fullName     String
   email        String
@@ -183,9 +162,9 @@ model Project {
   industry     String?
   serviceType  String?
   description  String?
-  status       ProjectStatus @default(PENDING)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  status       String   @default("PENDING") // PENDING | IN_REVIEW | IN_PROGRESS | COMPLETED
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   // Relations
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -219,7 +198,7 @@ model AIConversation {
   id        String   @id @default(cuid())
   userId    String?
   sessionId String   @unique
-  messages  Json     @default("[]")
+  messages  String   @default("[]")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

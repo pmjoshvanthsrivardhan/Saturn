@@ -3,12 +3,13 @@ import { prisma } from '@/lib/prisma'
 import { MenuPageClient } from './MenuPageClient'
 
 interface PageProps {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 export default async function RestaurantMenuPage({ params }: PageProps) {
+  const { slug } = await params
   const restaurant = await prisma.restaurant.findUnique({
-    where: { slug: params.slug },
+    where: { slug },
     include: {
       menuCategories: {
         orderBy: { sortOrder: 'asc' },

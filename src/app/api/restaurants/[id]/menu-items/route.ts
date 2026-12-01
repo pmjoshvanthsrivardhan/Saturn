@@ -2,20 +2,24 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+type Params = { params: Promise<{ id: string }> }
+
+export async function GET(_req: NextRequest, { params }: Params) {
+  const { id } = await params
   const items = await prisma.menuItem.findMany({
-    where: { restaurantId: params.id },
+    where: { restaurantId: id },
     orderBy: { createdAt: 'asc' },
   })
   return NextResponse.json(items)
 }
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: Params) {
+  const { id: restaurantId } = await params
   const session = await getServerSession()
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const restaurant = await prisma.restaurant.findFirst({
-    where: { id: params.id, ownerId: (session.user as any).id },
+    where: { id: restaurantId, ownerId: (session.user as any).id },
   })
   if (!restaurant) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
@@ -24,10 +28,10 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
   const item = await prisma.menuItem.create({
     data: {
-      restaurantId: params.id,
+      restaurantId,
       name,
       description: description || null,
-      price,
+      price: Number(price),
       categoryId: categoryId || null,
       isVeg: isVeg ?? false,
       isTodaySpecial: isTodaySpecial ?? false,
@@ -38,12 +42,13 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   return NextResponse.json(item, { status: 201 })
 }
 
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: Params) {
+  const { id: restaurantId } = await params
   const session = await getServerSession()
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const restaurant = await prisma.restaurant.findFirst({
-    where: { id: params.id, ownerId: (session.user as any).id },
+    where: { id: restaurantId, ownerId: (session.user as any).id },
   })
   if (!restaurant) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
@@ -51,26 +56,33 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   const item = await prisma.menuItem.update({
     where: { id },
     data: {
-      name, description, price, categoryId: categoryId || null,
-      isVeg, isTodaySpecial, image, isAvailable, isSoldOut,
+      name,
+      description,
+      price: Number(price),
+      categoryId: categoryId || null,
+      isVeg,
+      isTodaySpecial,
+      image,
+      isAvailable,
+      isSoldOut,
       lastUpdatedAt: new Date(),
     },
   })
 
-  // Log availability update
   await prisma.availabilityLog.create({
-    data: { restaurantId: params.id, updatedByOwnerId: (session.user as any).id },
+    data: { restaurantId, updatedByOwnerId: (session.user as any).id },
   })
 
   return NextResponse.json(item)
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: Params) {
+  const { id: restaurantId } = await params
   const session = await getServerSession()
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const restaurant = await prisma.restaurant.findFirst({
-    where: { id: params.id, ownerId: (session.user as any).id },
+    where: { id: restaurantId, ownerId: (session.user as any).id },
   })
   if (!restaurant) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 

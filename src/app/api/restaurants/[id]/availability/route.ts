@@ -3,16 +3,17 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
-type Params = { params: { id: string } }
+type Params = { params: Promise<{ id: string }> }
 
 // POST /api/restaurants/[id]/availability
 // Body: { updates: Array<{ itemId: string; isAvailable: boolean; isSoldOut?: boolean }> }
 export async function POST(req: NextRequest, { params }: Params) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
     if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const restaurant = await prisma.restaurant.findUnique({ where: { id: params.id } })
+    const restaurant = await prisma.restaurant.findUnique({ where: { id } })
     if (!restaurant) return NextResponse.json({ error: 'Restaurant not found' }, { status: 404 })
 
     const userId = (session.user as any).id
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     await Promise.all(
       updates.map(({ itemId, isAvailable, isSoldOut }: { itemId: string; isAvailable: boolean; isSoldOut?: boolean }) =>
         prisma.menuItem.updateMany({
-          where: { id: itemId, restaurantId: params.id },
+          where: { id: itemId, restaurantId: id },
           data: {
             isAvailable: Boolean(isAvailable),
             ...(isSoldOut !== undefined && { isSoldOut: Boolean(isSoldOut) }),
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     // Log the availability update
     await prisma.availabilityLog.create({
       data: {
-        restaurantId: params.id,
+        restaurantId: id,
         updatedByOwnerId: userId,
         updatedAt: now,
       },

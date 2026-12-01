@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { signIn } from 'next-auth/react'
+import { signIn, getSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
@@ -21,7 +21,7 @@ export default function LoginPage() {
 
     try {
       const result = await signIn('credentials', {
-        email,
+        email: email.trim(),
         password,
         redirect: false,
       })
@@ -29,7 +29,15 @@ export default function LoginPage() {
       if (result?.error) {
         setError('Invalid email or password. Please try again.')
       } else {
-        router.push('/dashboard')
+        const session = await getSession()
+        const role = (session?.user as { role?: string } | undefined)?.role
+        if (role === 'SUPER_ADMIN') {
+          router.push('/admin')
+        } else if (role === 'RESTAURANT_OWNER') {
+          router.push('/restaurants/dashboard')
+        } else {
+          router.push('/dashboard')
+        }
         router.refresh()
       }
     } catch {

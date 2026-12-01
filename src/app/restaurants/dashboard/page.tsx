@@ -98,7 +98,7 @@ export default function RestaurantDashboard() {
     await fetch(`/api/restaurants/${restaurant!.id}/menu-items`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: itemId, ...item, [field]: value }),
+      body: JSON.stringify({ ...item, [field]: value }),
     })
     fetchData()
   }
@@ -117,6 +117,10 @@ export default function RestaurantDashboard() {
         <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
       </div>
     )
+  }
+
+  if (!restaurant) {
+    return <CreateRestaurantView onCreated={fetchData} role={(session?.user as { role?: string } | undefined)?.role} />
   }
 
   const restaurantUrl = restaurant ? `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/restaurants/${restaurant.slug}` : ''
@@ -362,7 +366,7 @@ export default function RestaurantDashboard() {
           <div className="max-w-md mx-auto text-center">
             <h2 className="font-heading font-bold text-white text-xl mb-2">Your Restaurant QR Code</h2>
             <p className="text-gray-400 text-sm mb-8">Customers scan this to view your digital menu instantly.</p>
-            <div className="rounded-3xl border border-white/10 bg-white p-8 inline-block mb-6">
+            <div className="qr-wrapper rounded-3xl border border-white/10 bg-white p-8 inline-block mb-6">
               <QRCodeSVG value={restaurantUrl} size={220} level="H" includeMargin />
             </div>
             <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4 mb-6 text-left">
@@ -446,6 +450,74 @@ function SettingsForm({ restaurant, onSave }: { restaurant: Restaurant; onSave: 
       <button onClick={save} disabled={saving} className="px-8 py-3 rounded-full bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold text-sm hover:scale-105 transition-all disabled:opacity-50">
         {saving ? 'Saving…' : 'Save Changes'}
       </button>
+    </div>
+  )
+}
+
+function CreateRestaurantView({ onCreated, role }: { onCreated: () => void; role?: string }) {
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [err, setErr] = useState('')
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault()
+    setCreating(true)
+    setErr('')
+    const res = await fetch('/api/restaurants', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description }),
+    })
+    const data = await res.json()
+    setCreating(false)
+    if (!res.ok) {
+      setErr(data.error || 'Could not create restaurant')
+      return
+    }
+    onCreated()
+  }
+
+  return (
+    <div className="min-h-screen bg-[#030308] flex items-center justify-center px-4">
+      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-8 text-white">
+        <h1 className="font-heading font-bold text-2xl mb-2">Launch Your Digital Restaurant</h1>
+        <p className="text-gray-400 text-sm mb-6">
+          {role === 'RESTAURANT_OWNER'
+            ? 'Set up your restaurant profile to generate your QR menu and manage dishes.'
+            : 'Restaurant creation requires a Restaurant Owner account.'}
+        </p>
+        {err && <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-xs mb-4">{err}</div>}
+        {role === 'RESTAURANT_OWNER' ? (
+          <form onSubmit={handleCreate} className="space-y-4">
+            <input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Restaurant Name (e.g. Nebula Kitchen)"
+              className="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10 text-white text-sm outline-none focus:border-violet-500"
+            />
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Short description"
+              rows={3}
+              className="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10 text-white text-sm outline-none focus:border-violet-500 resize-none"
+            />
+            <button
+              type="submit"
+              disabled={creating}
+              className="w-full py-3 rounded-full bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold text-sm"
+            >
+              {creating ? 'Creating...' : 'Create Restaurant'}
+            </button>
+          </form>
+        ) : (
+          <a href="/dashboard" className="block text-center py-3 rounded-full border border-white/15 text-sm text-gray-300 hover:bg-white/5">
+            Back to Dashboard
+          </a>
+        )}
+      </div>
     </div>
   )
 }

@@ -92,13 +92,13 @@ export async function POST(request: Request) {
     await prisma.aIConversation.upsert({
       where: { sessionId },
       update: {
-        messages: updatedMessages as any,
+        messages: JSON.stringify(updatedMessages),
         updatedAt: new Date(),
       },
       create: {
         sessionId,
-        userId: session?.user?.id ?? null,
-        messages: updatedMessages as any,
+        userId: (session?.user as { id?: string } | undefined)?.id ?? null,
+        messages: JSON.stringify(updatedMessages),
       },
     })
 

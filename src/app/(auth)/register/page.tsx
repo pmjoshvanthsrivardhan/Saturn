@@ -59,7 +59,10 @@ export default function RegisterPage() {
       const data = await res.json()
 
       if (!res.ok) {
-        setError(data.error ?? 'Registration failed. Please try again.')
+        const detailMsg = data.details
+          ? Object.values(data.details as Record<string, string[]>).flat()[0]
+          : null
+        setError(detailMsg || data.error || 'Registration failed. Please try again.')
         return
       }
 
@@ -71,10 +74,10 @@ export default function RegisterPage() {
       })
 
       if (result?.error) {
-        // Registration succeeded but auto-login failed — redirect to login
         router.push('/login?registered=1')
       } else {
-        router.push('/dashboard')
+        const dest = form.role === 'RESTAURANT_OWNER' ? '/restaurants/dashboard' : '/dashboard'
+        router.push(dest)
         router.refresh()
       }
     } catch {

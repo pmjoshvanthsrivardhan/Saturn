@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useSession, signOut } from 'next-auth/react'
 import { Menu, X } from 'lucide-react'
 
 const navLinks = [
@@ -46,8 +47,17 @@ function SaturnMark({ size = 28 }: { size?: number }) {
 
 export default function Navbar() {
   const pathname = usePathname()
+  const { data: session } = useSession()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  const userRole = (session?.user as { role?: string } | undefined)?.role
+  const dashboardHref =
+    userRole === 'SUPER_ADMIN'
+      ? '/admin'
+      : userRole === 'RESTAURANT_OWNER'
+        ? '/restaurants/dashboard'
+        : '/dashboard'
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -104,25 +114,49 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* ── RIGHT: Login + Get Started ── */}
+          {/* ── RIGHT: Login + Get Started / Dashboard ── */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
-              href="/login"
-              className="text-sm text-white/60 hover:text-white transition-colors duration-200 px-3 py-1.5"
-            >
-              Login
-            </Link>
-            <Link
-              href="/contact"
-              className="text-sm font-semibold text-white px-5 py-2 rounded-full transition-all duration-300 hover:scale-105"
-              style={{
-                background: 'linear-gradient(135deg, rgba(255,165,40,0.25) 0%, rgba(100,70,20,0.25) 100%)',
-                border: '1px solid rgba(255,180,60,0.35)',
-                boxShadow: '0 0 20px rgba(255,160,40,0.1)',
-              }}
-            >
-              Get Started
-            </Link>
+            {session ? (
+              <>
+                <Link
+                  href={dashboardHref}
+                  className="text-sm font-semibold text-white px-5 py-2 rounded-full transition-all duration-300 hover:scale-105"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(255,165,40,0.25) 0%, rgba(100,70,20,0.25) 100%)',
+                    border: '1px solid rgba(255,180,60,0.35)',
+                    boxShadow: '0 0 20px rgba(255,160,40,0.1)',
+                  }}
+                >
+                  {userRole === 'SUPER_ADMIN' ? 'Admin Panel' : 'Dashboard'}
+                </Link>
+                <button
+                  onClick={() => signOut({ callbackUrl: '/' })}
+                  className="text-sm text-white/60 hover:text-white transition-colors duration-200 px-3 py-1.5"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="text-sm text-white/70 hover:text-white transition-colors duration-200 px-3 py-1.5"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="text-sm font-semibold text-white px-5 py-2 rounded-full transition-all duration-300 hover:scale-105"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(255,165,40,0.25) 0%, rgba(100,70,20,0.25) 100%)',
+                    border: '1px solid rgba(255,180,60,0.35)',
+                    boxShadow: '0 0 20px rgba(255,160,40,0.1)',
+                  }}
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile hamburger */}
@@ -160,11 +194,28 @@ export default function Navbar() {
                 </Link>
               ))}
               <div className="flex gap-3 mt-3 pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
-                <Link href="/login" className="flex-1 text-center py-2.5 rounded-full text-sm text-white/60 border border-white/10">Login</Link>
-                <Link href="/contact" className="flex-1 text-center py-2.5 rounded-full text-sm text-white font-semibold"
-                  style={{ background: 'linear-gradient(135deg, rgba(255,165,40,0.3), rgba(100,70,20,0.3))', border: '1px solid rgba(255,180,60,0.35)' }}>
-                  Get Started
-                </Link>
+                {session ? (
+                  <>
+                    <Link href={dashboardHref} className="flex-1 text-center py-2.5 rounded-full text-sm text-white font-semibold"
+                      style={{ background: 'linear-gradient(135deg, rgba(255,165,40,0.3), rgba(100,70,20,0.3))', border: '1px solid rgba(255,180,60,0.35)' }}>
+                      {userRole === 'SUPER_ADMIN' ? 'Admin Panel' : 'Dashboard'}
+                    </Link>
+                    <button
+                      onClick={() => signOut({ callbackUrl: '/' })}
+                      className="flex-1 text-center py-2.5 rounded-full text-sm text-white/60 border border-white/10"
+                    >
+                      Sign Out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/login" className="flex-1 text-center py-2.5 rounded-full text-sm text-white/60 border border-white/10">Login</Link>
+                    <Link href="/register" className="flex-1 text-center py-2.5 rounded-full text-sm text-white font-semibold"
+                      style={{ background: 'linear-gradient(135deg, rgba(255,165,40,0.3), rgba(100,70,20,0.3))', border: '1px solid rgba(255,180,60,0.35)' }}>
+                      Get Started
+                    </Link>
+                  </>
+                )}
               </div>
             </nav>
           </motion.div>
