@@ -7,7 +7,7 @@ const stats = [
   { value: 500, suffix: '+', label: 'Businesses Online', description: 'Growing every day' },
   { value: 50, suffix: '+', label: 'Countries Served', description: 'Global reach, local feel' },
   { value: 99.9, suffix: '%', label: 'Uptime Guarantee', description: 'Always on, never down' },
-  { value: 24, suffix: '/7', label: 'Expert Support', description: 'We\'ve got your back' },
+  { value: 24, suffix: '/7', label: 'Expert Support', description: "We've got your back" },
 ]
 
 function CountUp({
@@ -62,13 +62,13 @@ function StatCard({
       initial={{ opacity: 0, y: 40 }}
       animate={start ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, delay: index * 0.1, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="glass rounded-2xl p-8 text-center group hover:-translate-y-1 transition-transform duration-300"
+      className="card-pro p-8 text-center group hover:-translate-y-1 transition-transform duration-300"
     >
-      <div className="font-heading font-extrabold text-5xl md:text-6xl bg-gradient-to-r from-violet-400 to-blue-400 bg-clip-text text-transparent mb-2">
+      <div className="font-heading font-extrabold text-5xl md:text-6xl text-gold-gradient mb-2">
         <CountUp to={stat.value} suffix={stat.suffix} start={start} />
       </div>
       <div className="text-white font-semibold text-lg mb-1">{stat.label}</div>
-      <div className="text-gray-500 text-sm">{stat.description}</div>
+      <div className="text-gray-400 text-sm">{stat.description}</div>
     </motion.div>
   )
 }
@@ -84,16 +84,13 @@ export default function StatsSection() {
         className="absolute inset-0 opacity-[0.03]"
         style={{
           backgroundImage:
-            'linear-gradient(rgba(139,92,246,1) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,1) 1px, transparent 1px)',
+            'linear-gradient(rgba(233,184,102,1) 1px, transparent 1px), linear-gradient(90deg, rgba(233,184,102,1) 1px, transparent 1px)',
           backgroundSize: '50px 50px',
         }}
       />
 
-      {/* Violet gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-violet-950/20 via-transparent to-violet-950/20 pointer-events-none" />
-
       {/* Radial glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full bg-violet-600/10 blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full bg-amber-500/5 blur-3xl pointer-events-none" />
 
       <div className="relative max-w-6xl mx-auto">
         {/* Heading */}
@@ -104,14 +101,12 @@ export default function StatsSection() {
           transition={{ duration: 0.7 }}
           className="text-center mb-16"
         >
-          <span className="inline-block text-xs font-bold tracking-[0.2em] text-violet-400 uppercase mb-4">
+          <span className="inline-block text-xs font-bold tracking-[0.2em] text-gold uppercase mb-4">
             By the numbers
           </span>
-          <h2 className="font-heading font-extrabold text-4xl md:text-5xl text-white">
-            POWERING THE{' '}
-            <span className="bg-gradient-to-r from-violet-400 to-blue-400 bg-clip-text text-transparent">
-              DIGITAL FUTURE
-            </span>
+          <h2 className="font-heading font-bold text-4xl md:text-5xl text-white tracking-tight">
+            Built to keep your business{' '}
+            <span className="text-gold-gradient">running</span>
           </h2>
         </motion.div>
 

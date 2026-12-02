@@ -5,215 +5,134 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useSession, signOut } from 'next-auth/react'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, ArrowRight } from 'lucide-react'
 import SaturnLogo from '@/components/ui/SaturnLogo'
 
 const navLinks = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
   { label: 'Solutions', href: '/solutions' },
   { label: 'Industries', href: '/industries' },
   { label: 'AI Assistant', href: '/ai' },
+  { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ]
-
-// Cinematic Saturn ring logo mark
-function SaturnMark({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none">
-      {/* Planet sphere */}
-      <circle cx="14" cy="12" r="8"
-        fill="url(#navPlanetGrad)"
-      />
-      {/* Ring ellipse */}
-      <ellipse cx="14" cy="12" rx="13" ry="4.5"
-        fill="none" stroke="url(#navRingGrad)" strokeWidth="2.2"
-      />
-      <defs>
-        <radialGradient id="navPlanetGrad" cx="62%" cy="30%" r="60%">
-          <stop offset="0%" stopColor="#f5c97a" />
-          <stop offset="40%" stopColor="#b8822a" />
-          <stop offset="100%" stopColor="#1a1008" />
-        </radialGradient>
-        <linearGradient id="navRingGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-          <stop offset="0%" stopColor="rgba(200,140,40,0)" />
-          <stop offset="30%" stopColor="rgba(255,185,70,0.9)" />
-          <stop offset="70%" stopColor="rgba(255,185,70,0.9)" />
-          <stop offset="100%" stopColor="rgba(200,140,40,0)" />
-        </linearGradient>
-      </defs>
-    </svg>
-  )
-}
 
 export default function Navbar() {
   const pathname = usePathname()
   const { data: session } = useSession()
   const [scrolled, setScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [open, setOpen] = useState(false)
 
-  const userRole = (session?.user as { role?: string } | undefined)?.role
+  const role = (session?.user as { role?: string } | undefined)?.role
   const dashboardHref =
-    userRole === 'SUPER_ADMIN'
-      ? '/admin'
-      : userRole === 'RESTAURANT_OWNER'
-        ? '/restaurants/dashboard'
-        : '/dashboard'
+    role === 'SUPER_ADMIN' ? '/admin' : role === 'RESTAURANT_OWNER' ? '/restaurants/dashboard' : '/dashboard'
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
+    const onScroll = () => setScrolled(window.scrollY > 16)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
-  useEffect(() => { setMobileOpen(false) }, [pathname])
+  useEffect(() => setOpen(false), [pathname])
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
-      style={{
-        background: scrolled
-          ? 'rgba(0,0,0,0.75)'
-          : 'transparent',
-        backdropFilter: scrolled ? 'blur(20px)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.05)' : 'none',
-      }}
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        scrolled || open ? 'border-b border-white/10 bg-black/70 backdrop-blur-xl' : 'border-b border-transparent'
+      }`}
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="flex h-16 items-center justify-between">
+      <div className="container-x flex h-16 items-center justify-between">
+        <Link href="/" aria-label="SATURN home" className="shrink-0 transition-opacity hover:opacity-90">
+          <SaturnLogo size="sm" className="h-12 w-28" />
+        </Link>
 
-          {/* ── LEFT: Logo ── */}
-          <Link href="/" className="flex items-center group flex-shrink-0 hover:opacity-90 transition-opacity">
-            <SaturnLogo size="sm" className="w-28 h-12" />
-          </Link>
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {navLinks.map((l) => {
+            const active = pathname === l.href
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={active ? 'page' : undefined}
+                className={`relative whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors ${
+                  active ? 'text-white' : 'text-white/60 hover:text-white'
+                }`}
+              >
+                {l.label}
+                {active && <span className="absolute inset-x-4 -bottom-0.5 h-px bg-gold" />}
+              </Link>
+            )
+          })}
+        </nav>
 
-          {/* ── CENTER: Nav links (desktop) ── */}
-          <nav className="hidden lg:flex items-center gap-1">
-            {navLinks.map((link) => {
-              const active = pathname === link.href
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="px-3 py-1.5 text-sm rounded-lg transition-all duration-200 whitespace-nowrap"
-                  style={{
-                    color: active ? '#ffffff' : 'rgba(255,255,255,0.6)',
-                    background: active ? 'rgba(255,255,255,0.08)' : 'transparent',
-                  }}
-                  onMouseEnter={e => { if (!active) (e.target as HTMLElement).style.color = '#fff' }}
-                  onMouseLeave={e => { if (!active) (e.target as HTMLElement).style.color = 'rgba(255,255,255,0.6)' }}
-                >
-                  {link.label}
-                </Link>
-              )
-            })}
-          </nav>
-
-          {/* ── RIGHT: Login + Get Started / Dashboard ── */}
-          <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
-            {session ? (
-              <>
-                <Link
-                  href={dashboardHref}
-                  className="text-sm font-semibold text-white px-5 py-2 rounded-full transition-all duration-300 hover:scale-105 whitespace-nowrap"
-                  style={{
-                    background: 'linear-gradient(135deg, rgba(255,165,40,0.25) 0%, rgba(100,70,20,0.25) 100%)',
-                    border: '1px solid rgba(255,180,60,0.35)',
-                    boxShadow: '0 0 20px rgba(255,160,40,0.1)',
-                  }}
-                >
-                  {userRole === 'SUPER_ADMIN' ? 'Admin Panel' : 'Dashboard'}
-                </Link>
-                <button
-                  onClick={() => signOut({ callbackUrl: '/' })}
-                  className="text-sm text-white/70 hover:text-white transition-colors duration-200 px-3 py-1.5 whitespace-nowrap"
-                >
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="text-sm text-white/75 hover:text-white transition-colors duration-200 px-3 py-1.5 whitespace-nowrap"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/register"
-                  className="text-sm font-semibold text-white px-5 py-2 rounded-full transition-all duration-300 hover:scale-105 whitespace-nowrap"
-                  style={{
-                    background: 'linear-gradient(135deg, rgba(255,165,40,0.25) 0%, rgba(100,70,20,0.25) 100%)',
-                    border: '1px solid rgba(255,180,60,0.35)',
-                    boxShadow: '0 0 20px rgba(255,160,40,0.1)',
-                  }}
-                >
-                  Get Started
-                </Link>
-              </>
-            )}
-          </div>
-
-          {/* Mobile hamburger */}
-          <button
-            className="lg:hidden p-2 rounded-lg text-white/60 hover:text-white transition-colors"
-            onClick={() => setMobileOpen(v => !v)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+        <div className="hidden items-center gap-2 lg:flex">
+          {session ? (
+            <>
+              <button onClick={() => signOut({ callbackUrl: '/' })} className="whitespace-nowrap px-3 py-2 text-sm text-white/60 transition-colors hover:text-white">
+                Sign out
+              </button>
+              <Link href={dashboardHref} className="btn-gold whitespace-nowrap !py-2.5">
+                {role === 'SUPER_ADMIN' ? 'Admin panel' : 'Dashboard'}
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="whitespace-nowrap px-3 py-2 text-sm text-white/60 transition-colors hover:text-white">
+                Log in
+              </Link>
+              <Link href="/contact" className="btn-gold whitespace-nowrap !py-2.5">
+                Start a project <ArrowRight className="h-4 w-4" />
+              </Link>
+            </>
+          )}
         </div>
+
+        <button
+          className="rounded-lg p-2 text-white/70 hover:text-white lg:hidden"
+          onClick={() => setOpen((v) => !v)}
+          aria-label="Toggle menu"
+          aria-expanded={open}
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
 
-      {/* Mobile nav */}
       <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            key="mobile-nav"
+        {open && (
+          <motion.nav
+            aria-label="Mobile"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
-            className="lg:hidden overflow-hidden"
-            style={{ background: 'rgba(0,0,0,0.92)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden lg:hidden"
           >
-            <nav className="flex flex-col px-5 py-4 gap-1">
-              {navLinks.map((link) => (
+            <div className="container-x flex flex-col gap-1 pb-5 pt-2">
+              {navLinks.map((l) => (
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  className="px-3 py-2.5 text-sm rounded-lg transition-colors"
-                  style={{ color: pathname === link.href ? '#fff' : 'rgba(255,255,255,0.5)' }}
+                  key={l.href}
+                  href={l.href}
+                  className={`rounded-lg px-3 py-3 text-base ${pathname === l.href ? 'bg-white/5 text-white' : 'text-white/60'}`}
                 >
-                  {link.label}
+                  {l.label}
                 </Link>
               ))}
-              <div className="flex gap-3 mt-3 pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+              <div className="mt-3 flex gap-3 border-t border-white/10 pt-4">
                 {session ? (
                   <>
-                    <Link href={dashboardHref} className="flex-1 text-center py-2.5 rounded-full text-sm text-white font-semibold"
-                      style={{ background: 'linear-gradient(135deg, rgba(255,165,40,0.3), rgba(100,70,20,0.3))', border: '1px solid rgba(255,180,60,0.35)' }}>
-                      {userRole === 'SUPER_ADMIN' ? 'Admin Panel' : 'Dashboard'}
+                    <button onClick={() => signOut({ callbackUrl: '/' })} className="btn-outline flex-1">Sign out</button>
+                    <Link href={dashboardHref} className="btn-gold flex-1">
+                      {role === 'SUPER_ADMIN' ? 'Admin panel' : 'Dashboard'}
                     </Link>
-                    <button
-                      onClick={() => signOut({ callbackUrl: '/' })}
-                      className="flex-1 text-center py-2.5 rounded-full text-sm text-white/60 border border-white/10"
-                    >
-                      Sign Out
-                    </button>
                   </>
                 ) : (
                   <>
-                    <Link href="/login" className="flex-1 text-center py-2.5 rounded-full text-sm text-white/60 border border-white/10">Login</Link>
-                    <Link href="/register" className="flex-1 text-center py-2.5 rounded-full text-sm text-white font-semibold"
-                      style={{ background: 'linear-gradient(135deg, rgba(255,165,40,0.3), rgba(100,70,20,0.3))', border: '1px solid rgba(255,180,60,0.35)' }}>
-                      Get Started
-                    </Link>
+                    <Link href="/login" className="btn-outline flex-1">Log in</Link>
+                    <Link href="/contact" className="btn-gold flex-1">Start a project</Link>
                   </>
                 )}
               </div>
-            </nav>
-          </motion.div>
+            </div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </header>
